@@ -1,6 +1,6 @@
-# GameOfLife — Conway's Game of Life (C++)
+# GameOfLife — Conway's Game of Life (C++20)
 
-A C++ implementation of Conway's Game of Life with an object-oriented simulation module and a unit test setup managed via `Makefile`.
+A C++20 implementation of Conway's Game of Life featuring an object-oriented simulation module, a `Makefile`-driven unit test suite, memory leak checking with Valgrind, and optional video rendering of simulation frames via FFmpeg.
 
 ## Project Structure
 
@@ -9,17 +9,62 @@ GameOfLife-main/
 ├── gameOfLife.hpp        # Simulation class/interface declarations
 ├── gameOfLife.cpp        # Grid state evolution and neighbor rules implementation
 └── Test/
-    ├── Makefile          # Build configuration for tests
+    ├── Makefile          # Build, test, video, and Valgrind automation
     └── utest.cpp         # Unit test entry point
 ```
 
-## Build & Run Tests
+## Prerequisites
+
+* **g++** (with C++20 support) and **pthread**
+* **make**
+* **FFmpeg** with `libx264` *(optional, required only for `make video`)*
+* **Valgrind** *(optional, required only for `make valgrind`)*
+
+## Build, Test & Run
+
+All build and utility targets are managed from the `Test/` directory:
 
 ```bash
 cd Test
-make
+```
+
+### Build and Run Tests
+
+```bash
+make check
+```
+
+Or build the executable only:
+
+```bash
+make all
+```
+
+### Generate Video from Simulation Frames
+
+Combine generated PPM frames (`images/life.%4d.ppm`) into an H.264 MP4 video (`game_of_life.mp4`) at 20 FPS using FFmpeg:
+
+```bash
+make video
+```
+
+### Check for Memory Leaks (Valgrind)
+
+Run the test executable under Valgrind and save the report to `logV1.txt`:
+
+```bash
+make valgrind
+```
+
+### Clean Generated Files
+
+Remove object files, dependency files, the test binary, generated PPM frames, and the output video:
+
+```bash
+make clean
 ```
 
 ## Notes
 
-* Check `Test/Makefile` for compiler flags, C++ standard version, and any test framework dependencies before running in a new environment.
+* The `Test/Makefile` references `SRC_DIR = ../../src` and `INC_DIR = ../../inc` — adjust those paths if you compile directly from the current flat directory layout.
+* Ensure the `images/` directory exists before running frame export and `make video`.
